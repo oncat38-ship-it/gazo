@@ -86,7 +86,8 @@ input[type=range]{width:100px;accent-color:var(--accent)}
 </main>
 <nav><button class="active" data-screen="home"><b>⌂</b>ホーム</button><button data-screen="library"><b>▤</b>マイ画像</button><button data-screen="share"><b>↗</b>共有</button><button data-screen="settings"><b>⚙</b>設定</button></nav>
 </div>
-<input id="fileInput" type="file" accept="image/*" hidden>
+<input id="galleryInput" type="file" accept="image/*" hidden>
+<input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
 <div class="modalback" id="textModal"><div class="modal"><h2>文字を追加</h2><div class="muted">画像上に表示する文字を入力してください。</div><input id="textValue" maxlength="60" placeholder="例：ここを確認"><div class="row"><button class="btn secondary" id="cancelText" style="flex:1">キャンセル</button><button class="btn" id="confirmText" style="flex:1">追加する</button></div></div></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -115,8 +116,11 @@ $$('[data-color]').forEach(b=>b.onclick=()=>{color=b.dataset.color;$$('[data-col
 $('#width').oninput=e=>lineWidth=+e.target.value;
 $('#undoBtn').onclick=()=>{if(history.length){annotations=JSON.parse(history.pop());numberCount=annotations.filter(a=>a.type==='number').length+1;render()}};
 function loadFile(file){if(!file)return;if(!file.type.startsWith('image/')){alert('画像ファイルを選択してください');return}const reader=new FileReader();reader.onload=()=>setBase(reader.result);reader.readAsDataURL(file)}
-$('#fileInput').onchange=e=>loadFile(e.target.files[0]);
-$('#pickBtn').onclick=()=>$('#fileInput').click();$('#takeBtn').onclick=()=>{$('#fileInput').setAttribute('capture','environment');$('#fileInput').click()};$('#newImage').onclick=()=>$('#fileInput').click();
+$('#galleryInput').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+$('#cameraInput').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+$('#pickBtn').onclick=()=>$('#galleryInput').click();
+$('#takeBtn').onclick=()=>$('#cameraInput').click();
+$('#newImage').onclick=()=>$('#galleryInput').click();
 $('#backHome').onclick=()=>showScreen('home');$('#libraryBtn').onclick=()=>showScreen('library');
 $$('nav button').forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
 $('#shareSoon').onclick=()=>alert('共有機能は次の開発段階で追加します。');
