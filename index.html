@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ee">
+<title>PicNote - 写真で伝えよう</title>
+<style>
+:root{--bg:#f7f5f1;--paper:#fff;--ink:#343536;--muted:#858585;--accent:#647f78;--line:#e9e5de;--soft:#edf2ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;border:0;cursor:pointer}button:focus-visible{outline:3px solid #9bb8ad;outline-offset:2px}
+.app{max-width:760px;margin:auto;min-height:100dvh;padding-bottom:82px}
+header{padding:18px 18px 12px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:20px;font-weight:750;letter-spacing:.2px}.brand span{color:var(--accent)}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+main{padding:8px 16px 24px}.screen{display:none}.screen.active{display:block}
+h1{font-size:23px;margin:10px 0 6px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.hero{background:#eaf0ec;border-radius:22px;padding:22px 18px;margin:8px 0 18px}
+.hero h1{font-size:25px;margin:0 0 6px}.hero p{margin:0;color:#64736e;font-size:13px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 22px}
+.action{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:17px 14px;text-align:left;min-height:104px}
+.action.primary{background:var(--accent);color:white;border-color:var(--accent)}.action .ico{font-size:23px;display:block;margin-bottom:9px}.action strong{display:block;font-size:15px}.action small{display:block;font-size:11px;opacity:.75;margin-top:4px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.btn{background:var(--accent);color:white;border-radius:12px;padding:12px 15px;font-weight:650}.btn.secondary{background:#edf1ee;color:#455b54}.btn.ghost{background:transparent;color:var(--accent);padding:8px}.btn.danger{background:#f8e9e6;color:#a64e42}
+.full{width:100%}.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fffF;border-top:1px solid var(--line);backdrop-filter:blur(14px);display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:var(--muted);flex:1;max-width:180px;padding:5px 2px;font-size:11px}nav button b{display:block;font-size:19px;font-weight:500;margin-bottom:2px}nav button.active{color:var(--accent);font-weight:700}
+#editor{padding-top:0}.editor-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.canvas-wrap{background:#e5e3df;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:230px;max-height:58dvh;touch-action:none}
+canvas{display:block;max-width:100%;max-height:58dvh;width:auto;height:auto;touch-action:none}
+.toolbar{display:flex;gap:7px;overflow-x:auto;padding:11px 0 8px;scrollbar-width:none}.tool{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12px}.tool.active{background:var(--soft);border-color:#91aaa0;color:#36584d;font-weight:700}
+.options{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0 10px}.swatch{width:27px;height:27px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #ccc}.swatch.selected{box-shadow:0 0 0 2px var(--accent)}
+input[type=range]{width:100px;accent-color:var(--accent)}
+.thumbgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.thumb{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}.thumb img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#eee}.thumb .info{padding:9px}.thumb strong{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thumb small{font-size:11px;color:var(--muted)}
+.empty{padding:30px 15px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #d9d4cc;border-radius:16px}
+.modalback{position:fixed;inset:0;background:#0006;z-index:10;display:none;align-items:flex-end;justify-content:center}.modalback.show{display:flex}.modal{background:white;border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:760px}.modal input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:12px 0}
+.note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
+@media(min-width:600px){main{padding-left:24px;padding-right:24px}.actions{grid-template-columns:repeat(2,1fr)}.thumbgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">Pic<span>Note</span></div><div class="sub">写真で伝えよう。</div></div><div style="font-size:12px;color:var(--muted)">試作品 0.1</div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero"><h1>写真で、わかりやすく。</h1><p>気になる場所に印をつけて、伝えたいことをひと目で。</p></div>
+ <div class="actions">
+  <button class="action primary" id="takeBtn"><span class="ico">📷</span><strong>写真を撮影する</strong><small>カメラを起動</small></button>
+  <button class="action" id="pickBtn"><span class="ico">▧</span><strong>画像を選ぶ</strong><small>端末内の写真から</small></button>
+  <button class="action" id="libraryBtn"><span class="ico">▤</span><strong>マイ画像</strong><small>保存した画像を確認</small></button>
+  <button class="action" id="shareSoon"><span class="ico">↗</span><strong>共有</strong><small>共有機能は準備中</small></button>
+ </div>
+ <div class="sectionhead"><h2>使い方</h2></div>
+ <div class="card muted">① 写真を撮影・選択<br>② 丸や矢印、文字などで注釈<br>③ 端末に保存、または画像として共有</div>
+</section>
+
+<section id="editor" class="screen">
+ <div class="editor-head"><button class="btn ghost" id="backHome">← 戻る</button><strong>写真を編集</strong><button class="btn ghost" id="undoBtn">↶ 取消</button></div>
+ <div class="canvas-wrap"><canvas id="canvas" width="900" height="650"></canvas></div>
+ <div class="toolbar" id="tools">
+  <button class="tool active" data-tool="pen">✎ ペン</button><button class="tool" data-tool="circle">◯ 丸</button><button class="tool" data-tool="rect">□ 四角</button><button class="tool" data-tool="arrow">↗ 矢印</button><button class="tool" data-tool="text">T 文字</button><button class="tool" data-tool="number">① 番号</button>
+ </div>
+ <div class="options">
+  <span class="muted">色</span>
+  <button class="swatch selected" data-color="#f04444" style="background:#f04444" aria-label="赤"></button>
+  <button class="swatch" data-color="#2878d0" style="background:#2878d0" aria-label="青"></button>
+  <button class="swatch" data-color="#20a36b" style="background:#20a36b" aria-label="緑"></button>
+  <button class="swatch" data-color="#f2b72b" style="background:#f2b72b" aria-label="黄"></button>
+  <button class="swatch" data-color="#ffffff" style="background:#fff" aria-label="白"></button>
+  <span class="muted" style="margin-left:5px">太さ</span><input id="width" type="range" min="2" max="18" value="6">
+ </div>
+ <div class="row"><button class="btn secondary" id="saveBtn" style="flex:1">保存する</button><button class="btn" id="exportBtn" style="flex:1">画像を書き出す</button></div>
+ <p class="note">編集内容は保存すると、このブラウザ内に記録されます。ブラウザのデータ削除や端末変更で消える場合があります。</p>
+</section>
+
+<section id="library" class="screen">
+ <div class="sectionhead"><div><h1>マイ画像</h1><div class="muted">この端末に保存した画像</div></div><button class="btn secondary" id="newImage">＋ 新規</button></div>
+ <div id="imageList" class="thumbgrid"></div>
+</section>
+<section id="settings" class="screen">
+ <h1>設定</h1>
+ <div class="card"><strong>PicNote 試作品 0.1</strong><p class="muted">現在はログイン不要の端末内保存版です。</p></div>
+ <div class="card"><strong>データについて</strong><p class="muted">画像と編集内容は利用中のブラウザ内に保存されます。共有サーバーへの送信は行いません。</p></div>
+ <div class="card"><strong>今後の予定</strong><p class="muted">共有コード、閲覧専用・共同編集、期限延長、任意ログインなどを順次追加する予定です。</p></div>
+</section>
+</main>
+<nav><button class="active" data-screen="home"><b>⌂</b>ホーム</button><button data-screen="library"><b>▤</b>マイ画像</button><button data-screen="share"><b>↗</b>共有</button><button data-screen="settings"><b>⚙</b>設定</button></nav>
+</div>
+<input id="fileInput" type="file" accept="image/*" hidden>
+<div class="modalback" id="textModal"><div class="modal"><h2>文字を追加</h2><div class="muted">画像上に表示する文字を入力してください。</div><input id="textValue" maxlength="60" placeholder="例：ここを確認"><div class="row"><button class="btn secondary" id="cancelText" style="flex:1">キャンセル</button><button class="btn" id="confirmText" style="flex:1">追加する</button></div></div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const canvas=$('#canvas'),ctx=canvas.getContext('2d');
+let baseImage=null, baseData='', annotations=[], history=[], tool='pen', color='#f04444', lineWidth=6, drawing=false, start=null, current=null, numberCount=1, activeId=null;
+const DB='picnote-local', STORE='images';
+function dbOpen(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function dbPut(item){const db=await dbOpen();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(item);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function dbAll(){const db=await dbOpen();return new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result.sort((a,b)=>b.updated-a.updated));r.onerror=()=>rej(r.error)})}
+async function dbDelete(id){const db=await dbOpen();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+function showScreen(name){$$('.screen').forEach(x=>x.classList.remove('active'));const el=$('#'+name);if(el)el.classList.add('active');$$('nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));if(name==='library')renderLibrary();if(name==='share'){alert('共有機能は次の開発段階で追加します。');showScreen('home')}}
+function setBase(data){baseData=data;const img=new Image();img.onload=()=>{baseImage=img;const maxW=1200,maxH=1000,scale=Math.min(1,maxW/img.width,maxH/img.height);canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);annotations=[];history=[];activeId=null;numberCount=1;render();showScreen('editor')};img.src=data}
+function render(){ctx.clearRect(0,0,canvas.width,canvas.height);if(baseImage)ctx.drawImage(baseImage,0,0,canvas.width,canvas.height);annotations.forEach(a=>drawAnnotation(a));if(drawing&&current)drawAnnotation(current)}
+function drawAnnotation(a){ctx.save();ctx.strokeStyle=a.color;ctx.fillStyle=a.color;ctx.lineWidth=a.width;ctx.lineCap='round';ctx.lineJoin='round';if(a.type==='pen'){ctx.beginPath();a.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke()}else if(a.type==='circle'){ctx.beginPath();ctx.ellipse((a.x+a.x2)/2,(a.y+a.y2)/2,Math.abs(a.x2-a.x)/2,Math.abs(a.y2-a.y)/2,0,0,Math.PI*2);ctx.stroke()}else if(a.type==='rect'){ctx.strokeRect(a.x,a.y,a.x2-a.x,a.y2-a.y)}else if(a.type==='arrow'){const dx=a.x2-a.x,dy=a.y2-a.y,ang=Math.atan2(dy,dx),head=18;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x2,a.y2);ctx.stroke();ctx.beginPath();ctx.moveTo(a.x2,a.y2);ctx.lineTo(a.x2-head*Math.cos(ang-.55),a.y2-head*Math.sin(ang-.55));ctx.moveTo(a.x2,a.y2);ctx.lineTo(a.x2-head*Math.cos(ang+.55),a.y2-head*Math.sin(ang+.55));ctx.stroke()}else if(a.type==='text'||a.type==='number'){ctx.font=`bold ${a.size||34}px sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='#ffffff';ctx.strokeText(a.text,a.x,a.y);ctx.fillStyle=a.color;ctx.fillText(a.text,a.x,a.y)}ctx.restore()}
+function pos(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function snapshot(){history.push(JSON.stringify(annotations));if(history.length>30)history.shift()}
+canvas.addEventListener('pointerdown',e=>{if(!baseImage)return;const p=pos(e);if(tool==='text'){pendingPoint=p;$('#textValue').value='';$('#textModal').classList.add('show');return}snapshot();drawing=true;start=p;if(tool==='pen')current={type:'pen',points:[p],color,width:lineWidth};else if(tool==='number')current={type:'number',x:p.x,y:p.y,text:String(numberCount++),color,width:lineWidth,size:42};else current={type:tool,x:p.x,y:p.y,x2:p.x,y2:p.y,color,width:lineWidth};canvas.setPointerCapture(e.pointerId);render()});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);if(tool==='pen')current.points.push(p);else{current.x2=p.x;current.y2=p.y}render()});
+function finish(){if(!drawing)return;drawing=false;if(current)annotations.push(current);current=null;render()}
+canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);
+let pendingPoint=null;
+$('#confirmText').onclick=()=>{const t=$('#textValue').value.trim();if(t&&pendingPoint){snapshot();annotations.push({type:'text',x:pendingPoint.x,y:pendingPoint.y,text:t,color,width:lineWidth,size:36});render()}$('#textModal').classList.remove('show')};
+$('#cancelText').onclick=()=>$('#textModal').classList.remove('show');
+$$('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;$$('[data-tool]').forEach(x=>x.classList.toggle('active',x===b))});
+$$('[data-color]').forEach(b=>b.onclick=()=>{color=b.dataset.color;$$('[data-color]').forEach(x=>x.classList.toggle('selected',x===b))});
+$('#width').oninput=e=>lineWidth=+e.target.value;
+$('#undoBtn').onclick=()=>{if(history.length){annotations=JSON.parse(history.pop());numberCount=annotations.filter(a=>a.type==='number').length+1;render()}};
+function loadFile(file){if(!file)return;if(!file.type.startsWith('image/')){alert('画像ファイルを選択してください');return}const reader=new FileReader();reader.onload=()=>setBase(reader.result);reader.readAsDataURL(file)}
+$('#fileInput').onchange=e=>loadFile(e.target.files[0]);
+$('#pickBtn').onclick=()=>$('#fileInput').click();$('#takeBtn').onclick=()=>{$('#fileInput').setAttribute('capture','environment');$('#fileInput').click()};$('#newImage').onclick=()=>$('#fileInput').click();
+$('#backHome').onclick=()=>showScreen('home');$('#libraryBtn').onclick=()=>showScreen('library');
+$$('nav button').forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
+$('#shareSoon').onclick=()=>alert('共有機能は次の開発段階で追加します。');
+function flatten(){const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const c=out.getContext('2d');c.drawImage(canvas,0,0);return out.toDataURL('image/jpeg',.92)}
+$('#exportBtn').onclick=()=>{if(!baseImage)return;const a=document.createElement('a');a.href=flatten();a.download='picnote-'+Date.now()+'.jpg';a.click()};
+$('#saveBtn').onclick=async()=>{if(!baseImage)return;const old=activeId? (await dbAll()).find(x=>x.id===activeId):null;const title=prompt('画像のタイトル',old?.title||'新しい画像');if(title===null)return;const item={id:activeId||crypto.randomUUID(),title:title.trim()||'名称未設定',base:baseData,annotations,updated:Date.now()};try{await dbPut(item);activeId=item.id;alert('この端末に保存しました');}catch(e){alert('保存できませんでした。端末の空き容量をご確認ください。')}}
+async function renderLibrary(){const list=$('#imageList');list.innerHTML='';let items=[];try{items=await dbAll()}catch(e){}if(!items.length){list.innerHTML='<div class="empty" style="grid-column:1/-1">まだ画像がありません。<br>写真を撮影・選択して保存してみましょう。</div>';return}items.forEach(item=>{const card=document.createElement('div');card.className='thumb';const img=document.createElement('img');const preview=new Image();preview.onload=()=>{const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d');const s=Math.max(320/preview.width,240/preview.height);const w=preview.width*s,h=preview.height*s;x.drawImage(preview,(320-w)/2,(240-h)/2,w,h);item.annotations.forEach(a=>{const sx=320/preview.width,sy=240/preview.height;const scaled=JSON.parse(JSON.stringify(a));const scaleObj=o=>{if(o.x!==undefined)o.x*=sx;if(o.x2!==undefined)o.x2*=sx;if(o.y!==undefined)o.y*=sy;if(o.y2!==undefined)o.y2*=sy;if(o.points)o.points.forEach(p=>{p.x*=sx;p.y*=sy});if(o.size)o.size*=sx;if(o.width)o.width*=sx};scaleObj(scaled);drawThumb(x,scaled)});img.src=c.toDataURL()};preview.src=item.base;card.append(img);const info=document.createElement('div');info.className='info';const name=document.createElement('strong');name.textContent=item.title;const date=document.createElement('small');date.textContent=new Date(item.updated).toLocaleDateString('ja-JP');const open=document.createElement('button');open.className='btn secondary full';open.style.marginTop='8px';open.textContent='開く';open.onclick=()=>{activeId=item.id;annotations=JSON.parse(JSON.stringify(item.annotations||[]));setBase(item.base)};const del=document.createElement('button');del.className='btn ghost full';del.textContent='削除';del.onclick=async()=>{if(confirm('この画像を削除しますか？')){await dbDelete(item.id);renderLibrary()}};info.append(name,date,open,del);card.append(info);list.append(card)})}
+function drawThumb(c,a){c.save();c.strokeStyle=a.color;c.fillStyle=a.color;c.lineWidth=a.width;c.lineCap='round';if(a.type==='pen'){c.beginPath();a.points.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke()}else if(a.type==='circle'){c.beginPath();c.ellipse((a.x+a.x2)/2,(a.y+a.y2)/2,Math.abs(a.x2-a.x)/2,Math.abs(a.y2-a.y)/2,0,0,Math.PI*2);c.stroke()}else if(a.type==='rect')c.strokeRect(a.x,a.y,a.x2-a.x,a.y2-a.y);else if(a.type==='text'||a.type==='number'){c.font=`bold ${a.size}px sans-serif`;c.fillText(a.text,a.x,a.y)}else if(a.type==='arrow'){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(a.x2,a.y2);c.stroke()}c.restore()}
+$('#shareSoon').onclick=()=>alert('共有機能は次の開発段階で追加します。');
+</script>
+</body></html>
